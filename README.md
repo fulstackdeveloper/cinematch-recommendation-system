@@ -25,14 +25,16 @@ Use Python 3.11 and Node 22 or newer. From the project root, activate a virtual 
 
 ```sh
 python -m pip install -r requirements.txt
-python build.py
+python -c "import gzip, pathlib; pathlib.Path('site/catalog.json').write_bytes(gzip.open('catalog.json.gz').read())"
 python -m pytest -q
 python -m uvicorn api:app --port 8000
 ```
 
 Open http://localhost:8000 for the app and /docs for FastAPI. Search with GET /movies?q=Matrix. POST /recommend accepts JSON such as `{"picks":[1,260,356],"genre":"Comedy","limit":10}`. Run `python -m streamlit run dashboard.py` for an interactive model comparison.
 
-For Docker use `docker build -t cinematch .` and `docker run --rm -p 8000:8000 cinematch`. Training needs network access on first use. GitHub Actions trains and tests before publishing only the site directory to Pages. The API and Streamlit explorer are separate self-hosting options.
+For Docker use `docker build -t cinematch .` and `docker run --rm -p 8000:8000 cinematch`. GitHub Actions expands the trained catalog and runs tests before publishing the site directory to Pages. The API and Streamlit explorer are separate self-hosting options.
+
+Run `python build.py` to reproduce training and evaluation. This requires the original archive from GroupLens on first use. To refresh the deployed catalog after training, run `python -c "import gzip, pathlib; pathlib.Path('catalog.json.gz').write_bytes(gzip.compress(pathlib.Path('site/catalog.json').read_bytes(),mtime=0))"` and commit the snapshot with the updated metrics. The compressed catalog and its transformations are distributed under the [MovieLens usage conditions](site/NOTICE.txt).
 
 ## Data credit
 
