@@ -1,0 +1,16 @@
+{
+  "cutoff": 1458635171,
+  "users": 26,
+  "popular": {
+    "precision": 0.08077,
+    "recall": 0.04853,
+    "ndcg": 0.09883
+  },
+  "hybrid": {
+    "precision": 0.13077,
+    "recall": 0.09806,
+    "ndcg": 0.14954
+  },
+  "movies": 3650,
+  "ratings": 100836
+}

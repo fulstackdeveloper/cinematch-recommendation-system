@@ -1,0 +1,9 @@
+movies.zip
+site/catalog.json
+site/NOTICE.txt
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.log
+

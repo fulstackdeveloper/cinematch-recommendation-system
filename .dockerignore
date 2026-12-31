@@ -1,0 +1,8 @@
+.git
+.venv
+movies.zip
+site/catalog.json
+site/NOTICE.txt
+__pycache__
+.env
+
