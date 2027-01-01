@@ -1,0 +1,32 @@
+// Opt-in smoke check against an explicitly configured test or deployed instance.
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createClient} from '@supabase/supabase-js';
+globalThis.window={};
+await import('../site/runtime.js');
+const client=()=>createClient(...window.cineCloud,{auth:{persistSession:false,autoRefreshToken:false}});
+const make=async()=>{
+  const db=client(), username='cmtest_'+randomUUID().replaceAll('-','').slice(0,16);
+  const password=randomUUID(),email=username+'@users.cinematch.invalid';
+  const reg=await db.functions.invoke('register',{body:{username,password}});
+  if(reg.error)throw Error('Registration failed '+reg.error.message+' '+await reg.error.context?.text?.());
+  const login=await db.auth.signInWithPassword({email,password});
+  if(login.error)throw login.error;
+  const owner=login.data.user.id;
+  console.log('smoke account',owner);
+  return {owner,db,email,password};
+};
+const a=await make(), b=await make();
+const entry={owner:a.owner,movie_id:1,rating:4,saved:true,watched:1234};
+assert.equal((await a.db.from('library').upsert(entry)).error,null);
+assert.deepEqual((await b.db.from('library').select('*')).data,[]);
+assert.ok((await b.db.from('library').upsert(entry)).error);
+assert.ok((await client().from('library').select('*')).error);
+await a.db.auth.signOut();
+const another=client();
+assert.equal((await another.auth.signInWithPassword({email:a.email,password:a.password})).error,null);
+assert.deepEqual((await another.from('library').select('*')).data,[entry]);
+assert.equal((await another.from('library').delete().eq('movie_id',1)).error,null);
+await another.auth.signOut();
+await b.db.auth.signOut();
+console.log('Cloud isolation and persistence passed');

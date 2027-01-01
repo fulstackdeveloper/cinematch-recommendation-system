@@ -11,6 +11,11 @@
     "recall": 0.09806,
     "ndcg": 0.14954
   },
+  "feedback": {
+    "precision": 0.10769,
+    "recall": 0.06375,
+    "ndcg": 0.11606
+  },
   "movies": 3650,
   "ratings": 100836
 }

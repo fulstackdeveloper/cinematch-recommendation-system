@@ -1,0 +1,20 @@
+{
+  "name": "cinematch",
+  "private": true,
+  "scripts": {
+    "build": "esbuild web/main.jsx --bundle --minify --outfile=site/app.js && tailwindcss -i web/theme.css -o site/style.css --minify",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5"
+  }
+}

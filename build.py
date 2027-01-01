@@ -51,7 +51,7 @@ def evaluate(movies, ratings):
     future = ratings[ratings.timestamp >= cutoff]
     df, vectors, pop = train(movies, history)
     index = {m:i for i,m in enumerate(df.movieId)}
-    results = {"popular": [], "hybrid": []}
+    results = {"popular": [], "hybrid": [], "feedback": []}
     discounts = 1 / np.log2(np.arange(2, 12))
     for uid, old in history.groupby("userId"):
         likes = old[(old.rating >= 4) & old.movieId.isin(index)].sort_values(
@@ -62,7 +62,14 @@ def evaluate(movies, ratings):
         if len(likes) < 5 or not targets:
             continue
         profile = vectors[likes.movieId.map(index).to_list()].mean(axis=0)
-        for key, score in [("popular", pop.copy()), ("hybrid", vectors @ profile / 1e6 + .12*pop)]:
+        # Full history scenario with the same five explicit seeds.
+        weights = {index[m]:(np.clip(round(r),1,5)-3)/2 for m,r in
+                   zip(old.movieId, old.rating) if m in index}
+        weights.update({index[m]:2 for m in likes.movieId})
+        w = np.array(list(weights.values()))
+        feedback = w @ vectors[list(weights)] / abs(w).sum()
+        for key, score in [("popular", pop.copy()), ("hybrid", vectors @ profile / 1e6 + .12*pop),
+                           ("feedback", vectors @ feedback / 1e6 + .12*pop)]:
             score[[index[m] for m in seen if m in index]] = -np.inf
             top = np.argsort(-score, kind="stable")[:10]
             hits = np.array([i in targets for i in top])

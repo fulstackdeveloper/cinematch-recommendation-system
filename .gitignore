@@ -5,4 +5,13 @@ __pycache__/
 .pytest_cache/
 .env
 *.log
+node_modules/
+mlruns/
+test-results/
+playwright-report/
+site/app.js
+site/style.css
+*.db
+.env.*
+dist/
 

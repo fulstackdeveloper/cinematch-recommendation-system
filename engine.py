@@ -12,14 +12,21 @@ def summary(m):
     return {k: v for k, v in m.items() if k not in ("v", "pop")}
 
 
-def recommend(picks, genre="", limit=10):
+def recommend(picks, genre="", limit=10, ratings=None, watched=None):
     if len(set(picks)) != len(picks) or len(picks) > 5 or any(p not in ids for p in picks):
         raise ValueError("Choose up to five distinct IDs from the catalog.")
+    ratings = ratings or {}
+    excluded = set(picks) | set(ratings) | set(watched or [])
+    if not excluded.issubset(ids) or any(not 1 <= r <= 5 for r in ratings.values()):
+        raise ValueError("Unknown film or invalid rating")
+    weights = {p:(r-3)/2 for p,r in ratings.items() if r != 3}
+    weights.update({p:2 for p in picks})
     scores = pop.copy()
-    if picks:
-        selected = [ids[p] for p in picks]
-        scores = vectors @ vectors[selected].mean(axis=0) / 1e6 + .12 * pop
+    if weights:
+        selected = [ids[p] for p in weights]
+        w = np.array(list(weights.values()))
+        scores = vectors @ (w @ vectors[selected] / abs(w).sum()) / 1e6 + .12 * pop
     order = np.argsort(-scores, kind="stable")
-    return [summary(catalog[i]) for i in order if catalog[i]["id"] not in picks
+    return [summary(catalog[i]) for i in order if catalog[i]["id"] not in excluded
             and (not genre or genre in catalog[i]["genres"])][:limit]
 

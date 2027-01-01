@@ -4,4 +4,9 @@ movies.zip
 site/catalog.json
 __pycache__
 .env
+node_modules
+mlruns
+test-results
+*.db
+.env.*
 
