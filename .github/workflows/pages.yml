@@ -73,5 +73,5 @@ jobs:
       - name: Verify published catalog and site
         run: |
           curl --retry 5 -fsS https://fulstackdeveloper.github.io/cinematch-recommendation-system/ | grep CineMatch
-          curl --retry 5 -fsS https://fulstackdeveloper.github.io/cinematch-recommendation-system/metrics.json | grep feedback
+          curl --retry 5 -fsS "https://fulstackdeveloper.github.io/cinematch-recommendation-system/metrics.json?rev=$GITHUB_SHA" | grep feedback
 

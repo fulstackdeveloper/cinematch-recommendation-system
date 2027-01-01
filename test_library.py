@@ -13,7 +13,11 @@ def test_signed_feedback():
     assert not {1,260,356}.intersection(result)
     assert result != [m["id"] for m in client.post("/recommend", json={}).json()]
     assert client.post("/recommend", json={"ratings":{"1":6}}).status_code == 422
-    assert client.get("/health").json()["movies"] == 3650
+    # TestClient runs the real startup migration only as a context manager.
+    with TestClient(app) as started:
+        response = started.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"movies": 3650, "postgres": bool(database)}
 
 
 @pytest.mark.skipif(not database, reason="Requires local PostgreSQL")
